@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+
+<html lang="es">
+
+<head>
+
+  <meta charset="UTF-8" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>🎧 Tienda de Audio - Willeysis Gaitán</title>
+
+  <style>
+
+    :root {
+
+      --color-primario: #1e1e2f;
+
+      --color-acento: #007bff;
+
+      --color-verde: #28a745;
+
+      --color-rojo: #dc3545;
+
+    }
+
+    body {
+
+      font-family: 'Segoe UI', system-ui;
+
+      background-color: #f4f6f9;
+
+      color: #222;
+
+      margin: 0;
+
+      padding: 20px;
+
+      text-align: center;
+
+    }
+
+    header {
+
+      background: var(--color-primario);
+
+      color: white;
+
+      padding: 1rem;
+
+      border-radius: 10px;
+
+      margin-bottom: 20px;
+
+    }
+
+    h1 {
+
+      margin: 0;
+
+      font-size: 1.8rem;
+
+    }
+
+    #categoria {
+
+      margin: 15px 0;
+
+      padding: 8px;
+
+      border-radius: 6px;
+
+      border: 1px solid #ccc;
+
+    }
+
+    #productos {
+
+      display: grid;
+
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+
+      gap: 20px;
+
+      justify-items: center;
+
+    }
+
+    .producto {
+
+      background: white;
+
+      border-radius: 10px;
+
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+
+      padding: 15px;
+
+      transition: transform 0.2s ease;
+
+      width: 100%;
+
+      max-width: 240px;
+
+    }
+
+    .producto:hover {
+
+      transform: scale(1.03);
+
+    }
+
+    .producto img {
+
+      width: 100%;
+
+      height: 150px;
+
+      object-fit: cover;
+
+      border-radius: 6px;
+
+    }
+
+    .producto h3 {
+
+      margin: 10px 0 5px;
+
+    }
+
+    .producto p {
+
+      font-weight: bold;
+
+    }
+
+    .producto button {
+
+      background-color: var(--color-verde);
+
+      border: none;
+
+      color: white;
+
+      padding: 8px 10px;
+
+      border-radius: 6px;
+
+      cursor: pointer;
+
+      transition: 0.2s;
+
+    }
+
+    .producto button:hover {
+
+      background-color: #218838;
+
+    }
+
+    .carrito {
+
+      margin-top: 40px;
+
+      padding: 20px;
+
+      background: white;
+
+      border-radius: 10px;
+
+      text-align: left;
+
+      max-width: 500px;
+
+      margin-inline: auto;
+
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+
+    }
+
+    .carrito h2 {
+
+      margin-top: 0;
+
+    }
+
+    #lista-carrito li {
+
+      display: flex;
+
+      justify-content: space-between;
+
+      align-items: center;
+
+      padding: 5px 0;
+
+      border-bottom: 1px solid #eee;
+
+    }
+
+    .acciones button {
+
+      margin-left: 5px;
+
+      padding: 3px 6px;
+
+      border: none;
+
+      border-radius: 4px;
+
+      color: white;
+
+      cursor: pointer;
+
+    }
+
+    .acciones .sumar { background: var(--color-verde); }
+
+    .acciones .restar { background: var(--color-acento); }
+
+    .acciones .eliminar { background: var(--color-rojo); }
+
+    #paypal-button-container {
+
+      margin-top: 20px;
+
+    }
+
+    .vaciar, #btn-finalizar {
+
+      background-color: var(--color-rojo);
+
+      border: none;
+
+      color: white;
+
+      padding: 8px 12px;
+
+      border-radius: 6px;
+
+      cursor: pointer;
+
+      margin-top: 10px;
+
+    }
+
+    #btn-finalizar {
+
+      background-color: var(--color-acento);
+
+      margin-left: 10px;
+
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+
+
+  <header>
+
+    <h1>🎧 Tienda de Audio - Willeysis Gaitán</h1>
+
+  </header>
+
+
+
+  <label for="categoria">Filtrar por categoría:</label>
+
+  <select id="categoria">
+
+    <option value="todos">Todos</option>
+
+    <option value="microfonos">Micrófonos</option>
+
+    <option value="audifonos">Audífonos</option>
+
+    <option value="interfaces">Interfaces</option>
+
+    <option value="monitores">Monitores</option>
+
+    <option value="controladores">Controladores MIDI</option>
+
+  </select>
+
+
+
+  <section id="productos"></section>
+
+
+
+  <section class="carrito">
+
+    <h2>🧾 Carrito de Compras (<span id="cantidad-carrito">0</span>)</h2>
+
+    <ul id="lista-carrito"></ul>
+
+    <p><strong>Subtotal:</strong> <span id="subtotal-text">$0.00</span></p>
+
+    <p><strong>IVA (19%):</strong> <span id="impuestos-text">$0.00</span></p>
+
+    <p><strong>Total:</strong> <span id="total-text">$0.00</span></p>
+
+    <button id="btn-vaciar" class="vaciar">🧼 Vaciar Carrito</button>
+
+    <button id="btn-finalizar">✅ Finalizar Compra</button>
+
+    <div id="paypal-button-container"></div>
+
+  </section>
+
+
+
+  <script src="https://www.paypal.com/sdk/js?client-id=sb&currency=USD"></script>
+
+  <script>
+
+    const productos = [
+
+      { id: 1, nombre: "Micrófono Shure SM7B", categoria: "microfonos", precio: 399, imagen: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ12ld4hEVw5hbWj5RE7P0IyS10hnM7lhc3vA&s" },
+
+      { id: 2, nombre: "Audífonos Audio-Technica ATH-M50x", categoria: "audifonos", precio: 169, imagen: "https://audio-technica.com.co/cdn/shop/files/ATH-M50x_1.webp?v=1738088810" },
+
+      { id: 3, nombre: "Interfaz Focusrite Scarlett 2i2", categoria: "interfaces", precio: 189, imagen: "https://sinfoniamusical.com/cdn/shop/files/2I24GKIT.jpg?v=1708445642&width=1214" },
+
+      { id: 4, nombre: "Monitores Yamaha HS5", categoria: "monitores", precio: 398, imagen: "https://loopstore.com.co/wp-content/uploads/2021/07/hs5-0.jpg" },
+
+      { id: 5, nombre: "Controlador MIDI Akai MPK Mini MK3", categoria: "controladores", precio: 119, imagen: "https://loopstore.com.co/wp-content/uploads/2022/01/akai-mpk-mini-mk3-white-1-scaled.jpg" }
+
+    ];
+
+
+
+    const formato = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+
+    const carrito = new Map();
+
+
+
+    const contenedorProductos = document.getElementById("productos");
+
+    const categoriaSelect = document.getElementById("categoria");
+
+    const listaCarrito = document.getElementById("lista-carrito");
+
+    const cantidadCarrito = document.getElementById("cantidad-carrito");
+
+    const subtotalText = document.getElementById("subtotal-text");
+
+    const impuestosText = document.getElementById("impuestos-text");
+
+    const totalText = document.getElementById("total-text");
+
+    const paypalContainer = document.getElementById("paypal-button-container");
+
+
+
+    function renderProductos(filtro = "todos") {
+
+      contenedorProductos.innerHTML = "";
+
+      const filtrados = filtro === "todos" ? productos : productos.filter(p => p.categoria === filtro);
+
+      filtrados.forEach(p => {
+
+        const div = document.createElement("div");
+
+        div.className = "producto";
+
+        div.innerHTML = `
+
+          <img src="${p.imagen}" alt="${p.nombre}" onerror="this.src='https://via.placeholder.com/220x140?text=Imagen+no+disponible'">
+
+          <h3>${p.nombre}</h3>
+
+          <p>${formato.format(p.precio)}</p>
+
+          <button data-id="${p.id}">Agregar</button>
+
+        `;
+
+        contenedorProductos.appendChild(div);
+
+      });
+
+    }
+
+
+
+    function renderCarrito() {
+
+      listaCarrito.innerHTML = "";
+
+      let subtotal = 0, totalItems = 0;
+
+      carrito.forEach((item, id) => {
+
+        subtotal += item.precio * item.cantidad;
+
+        totalItems += item.cantidad;
+
+        const li = document.createElement("li");
+
+        li.innerHTML = `
+
+          ${item.nombre} x${item.cantidad} — ${formato.format(item.precio * item.cantidad)}
+
+          <span class="acciones">
+
+            <button class="sumar" data-id="${id}">+</button>
+
+            <button class="restar" data-id="${id}">-</button>
+
+            <button class="eliminar" data-id="${id}">🗑</button>
+
+          </span>
+
+        `;
+
+        listaCarrito.appendChild(li);
+
+      });
+
+      const impuestos = subtotal * 0.19;
+
+      const total = subtotal + impuestos;
+
+      subtotalText.textContent = formato.format(subtotal);
+
+      impuestosText.textContent = formato.format(impuestos);
+
+      totalText.textContent = formato.format(total);
+
+      cantidadCarrito.textContent = totalItems;
+
+      localStorage.setItem("carritoAudio", JSON.stringify([...carrito]));
+
+      paypalContainer.innerHTML = "";
+
+      if (total > 0) {
+
+        paypal.Buttons({
+
+          createOrder: (data, actions) => actions.order.create({
+
+            purchase_units: [{ amount: { value: total.toFixed(2) } }]
+
+          }),
+
+          onApprove: (data, actions) => actions.order.capture().then(() => {
+
+            alert("🎶 ¡Compra realizada con éxito!");
+
+            carrito.clear();
+
+            renderCarrito();
+
+          })
+
+        }).render("#paypal-button-container");
+
+      }
+
+    }
+
+
+
+    function agregar(id) {
+
+      const producto = productos.find(p => p.id === id);
+
+      if (carrito.has(id)) carrito.get(id).cantidad++;
+
+      else carrito.set(id, { ...producto, cantidad: 1 });
+
+      renderCarrito();
+
+    }
+
+
+
+    function restar(id) {
+
+      if (carrito.has(id)) {
+
+        const item = carrito.get(id);
+
+        item.cantidad--;
+
+        if (item.cantidad <= 0) carrito.delete(id);
+
+      }
+
+      renderCarrito();
+
+    }
+
+
+
+    function eliminar(id) {
+
+      carrito.delete(id);
+
+      renderCarrito();
+
+    }
+
+
+
+    function vaciarCarrito() {
+
+      if (confirm("¿Vaciar carrito?")) {
+
+        carrito.clear();
+
+        renderCarrito();
+
+      }
+
+    }
+
+
+
+    document.body.addEventListener("click", e => {
+
+      if (e.target.matches(".producto button")) agregar(Number(e.target.dataset.id));
+
+      if (e.target.matches(".sumar")) agregar(Number(e.target.dataset.id));
+
+      if (e.target.matches(".restar")) restar(Number(e.target.dataset.id));
+
+      if (e.target.matches(".eliminar")) eliminar(Number(e.target.dataset.id));
+
+    });
+
+
+
+    document.getElementById("btn-vaciar").addEventListener("click", vaciarCarrito);
+
+    document.getElementById("btn-finalizar").addEventListener("click", () => {
+
+      if (!carrito.size) return alert("Carrito vacío.");
+
+      alert("🎧 ¡Gracias por tu compra!");
+
+      carrito.clear();
+
+      renderCarrito();
+
+    });
+
+
+
+    categoriaSelect.addEventListener("change", e => renderProductos(e.target.value));
+
+
+
+    const guardado = localStorage.getItem("carritoAudio");
+
+    if (guardado) {
+
+      const items = JSON.parse(guardado);
+
+      items.forEach(([id, item]) => carrito.set(Number(id), item));
+
+    }
+
+
+
+    renderProductos();
+
+    renderCarrito();
+
+  </script>
+
+</body>
+
+</html>
